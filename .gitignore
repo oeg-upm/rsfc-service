@@ -211,3 +211,5 @@ __marimo__/
 /website/
 config.json
 payload.json
+/api_env
+/rsfc_output
