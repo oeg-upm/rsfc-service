@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSFC: Research Software FAIRness Checks</title>
+    <link rel="stylesheet" href="css/rsfc.css">
+</head>
+<body>
+
+    <header>
+        <h1>RSFC: Research Software FAIRness Checks (BETA)</h1>
+    </header>
+
+    <nav class="nav-container">
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('home')">Home</button>
+            <button class="tab-btn" onclick="switchTab('team')">Team</button>
+            <a href="https://github.com/oeg-upm/rsfc" target="_blank" class="tab-link">Code</a>
+            <a href="https://api.rsfc.linkeddata.es/docs" target="_blank" class="tab-link">API</a>
+        </div>
+    </nav>
+
+    <div id="home" class="tab-content active">
+        
+	<div class="card description-card">
+            <p>RSFC (Research Software FAIRness Checks) is a tool designed to evaluate how well a research software's repository complies with the <a href="https://zenodo.org/records/6623556" target="_blank" class="test-id-link">FAIR4RS Principles</a> (Findable, Accessible, Interoperable and Reusable).</p>
+            <p>RSFC can be run through our <a href="https://api.rsfc.linkeddata.es/docs" target="_blank" class="test-id-link">demo API</a>, or as a <a href="https://github.com/oeg-upm/rsfc-action" target="_blank" class="test-id-link">Github Action</a>. You can check a sample report <a href="https://github.com/oeg-upm/rsfc/blob/main/RSFC_REPORT.md" target="_blank" class="test-id-link">here</a></p>
+        </div>
+
+        <div class="card">
+            <h2>Try out our service</h2>
+            
+            <div class="form-group">
+                <label for="repo-url">Please paste below the URL of the GitHub or GitLab repository you want to assess</label>
+                <input type="text" id="repo-url" value="https://github.com/oeg-upm/rsfc" placeholder="https://github.com/usuario/proyecto">
+            </div>
+
+            <div class="form-group">
+                <label>Assessment Coverage</label>
+                <p class="info-message-test" style="margin-top: 4px; margin-bottom: 12px; font-size: 0.9rem;">
+                    You can check our available tests <a href="https://oeg-upm.github.io/rsfc/doc/catalog.html#test" target="_blank" class="test-id-link">here</a>
+                </p>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" name="analysis-type" value="all" checked onchange="toggleTestInput()"> All tests
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="analysis-type" value="single" onchange="toggleTestInput()"> Single test
+                    </label>
+                </div>
+            </div>
+
+            <div id="test-id-container" class="form-group hidden">
+                <label for="test-id">Test ID:</label>
+                <input type="text" id="test-id" value="RSFC-13-1" placeholder="Ej: RSFC-13-1">
+            </div>
+
+            <button class="btn-submit" id="run-btn" onclick="executeAnalysis()">Run</button>
+        </div>
+
+        <div id="loading-zone" class="hidden">
+            <div class="spinner-container">
+                <p class="loading-message">Please be patient. We are downloading and running the analysis on your repo.</p>
+                <div class="spinner"></div>
+            </div>
+        </div>
+
+        <div id="result-zone" class="card hidden">
+            <div class="result-header">
+                <h2>Assessment Result Overview</h2>
+                <div id="score-summary" class="score-text"></div>
+            </div>
+            
+            <div class="table-container">
+                <table id="assessment-table">
+                    <thead>
+                        <tr>
+                            <th>Test ID</th>
+                            <th>Test Name</th>
+                            <th style="text-align: center; width: 100px;">Result</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="download-container" style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e8f0; text-align: center;">
+                <button class="btn-submit" id="download-btn" onclick="downloadJsonReport()" style="max-width: 280px; margin: 0 auto;">Download full report</button>
+            </div>
+        </div>
+
+        <div id="error-zone" class="error-block hidden"></div>
+    </div>
+
+    <div id="team" class="tab-content">
+        <div class="card">
+            <h2>At the Ontology Engineering Group</h2>
+            <div class="team-grid">
+                <div class="team-member">
+                    <div class="member-info">
+                        <h3>Daniel Garijo</h3>
+                        <p class="member-role">Associate Professor</p>
+                    </div>
+                </div>
+                <div class="team-member">
+                    <div class="member-info">
+                        <h3>Andrés Montero</h3>
+                        <p class="member-role">Developer</p>
+                    </div>
+                </div>
+                <div class="team-member">
+                    <div class="member-info">
+                        <h3>Juanje Mendoza</h3>
+                        <p class="member-role">Developer</p>
+                    </div>
+                </div>
+                <div class="team-member">
+                    <div class="member-info">
+                        <h3>Esteban González</h3>
+                        <p class="member-role">Researcher</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="main-footer">
+        <div class="footer-container">
+            <div class="footer-left">
+                <p>This project has received funding from the European Union’s Horizon Europe framework programme under grant agreement No. 101130187.</p>
+            </div>
+            <div class="footer-right">
+                <div class="footer-logos">
+                    <a href="https://oeg.fi.upm.es/" target="_blank">
+                        <img src="assets/oeg-logo.png" alt="oeg-logo" class="footer-logo-img">
+                    </a>
+                    <a href="https://www.upm.es/" target="_blank">
+                        <img src="assets/upm-logo.png" alt="upm-logo" class="footer-logo-img">
+                    </a>
+                    <a href="https://www.fi.upm.es/" target="_blank">
+                        <img src="assets/fiupm.png" alt="fiupm-logo" class="footer-logo-img">
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let currentAssessmentData = null;
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            
+            if(event && event.currentTarget && event.currentTarget.classList.contains('tab-btn')) {
+                event.currentTarget.classList.add('active');
+            }
+        }
+
+        function toggleTestInput() {
+            const type = document.querySelector('input[name="analysis-type"]:checked').value;
+            const container = document.getElementById('test-id-container');
+            if (type === 'single') {
+                container.classList.remove('hidden');
+            } else {
+                container.classList.add('hidden');
+            }
+        }
+
+        function executeAnalysis() {
+            const repoUrl = document.getElementById('repo-url').value.trim();
+            const analysisType = document.querySelector('input[name="analysis-type"]:checked').value;
+            
+            document.getElementById('result-zone').classList.add('hidden');
+            document.getElementById('error-zone').classList.add('hidden');
+            currentAssessmentData = null; 
+            
+            if (!repoUrl) {
+                showError("Por favor, introduce la URL de un repositorio.");
+                return;
+            }
+
+            let apiUrl = "";
+            if (analysisType === 'all') {
+                apiUrl = "https://api.rsfc.linkeddata.es/assess/scoringAlgorithm";
+            } else {
+                const testId = document.getElementById('test-id').value.trim();
+                if (!testId) {
+                    showError("Por favor, introduce una ID de test válida.");
+                    return;
+                }
+                apiUrl = `https://api.rsfc.linkeddata.es/assess/test/https://w3id.org/rsfc/test/${testId}`;
+            }
+
+            document.getElementById('loading-zone').classList.remove('hidden');
+
+            fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ resource_identifier: repoUrl })
+            })
+            .then(response => {
+                if (!response.ok) throw new Error(`Error en el servidor: ${response.status} (${response.statusText})`);
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById('loading-zone').classList.add('hidden');
+                currentAssessmentData = data; 
+                renderResultsTable(data);
+            })
+            .catch(error => {
+                document.getElementById('loading-zone').classList.add('hidden');
+                showError(error.message);
+            });
+        }
+
+        function renderResultsTable(data) {
+            const tbody = document.getElementById('table-body');
+            const scoreSummary = document.getElementById('score-summary');
+            tbody.innerHTML = ""; 
+            scoreSummary.textContent = "";
+
+            let testsArray = [];
+
+            if (data.log) {
+                scoreSummary.textContent = data.log;
+            }
+
+            if (data.scoredTestResults && data.scoredTestResults.hadMember) {
+                testsArray = data.scoredTestResults.hadMember;
+            } else if (data.outputFromTest) {
+                testsArray = [data];
+            } else if (Array.isArray(data)) {
+                testsArray = data;
+            }
+
+            if (testsArray.length === 0) {
+                showError("No se encontraron tests en la respuesta del servidor.");
+                return;
+            }
+
+            testsArray.forEach(test => {
+                const tr = document.createElement('tr');
+
+                let testIdClean = "N/A";
+                let fullIdUrl = "#";
+                if (test.outputFromTest && test.outputFromTest["@id"]) {
+                    fullIdUrl = test.outputFromTest["@id"];
+                    testIdClean = fullIdUrl.substring(fullIdUrl.lastIndexOf('/') + 1);
+                }
+
+                const testTargetUrl = `https://w3id.org/rsfc/test/${testIdClean}`;
+                const testName = (test.outputFromTest && test.outputFromTest.title) ? test.outputFromTest.title : "Unknown Test";
+                const rawResult = test.value ? test.value.toLowerCase().trim() : "fail";
+                const isPass = rawResult === "pass";
+                
+                const badgeClass = isPass ? "badge badge-pass" : "badge badge-fail";
+                const badgeText = isPass ? "PASS" : "FAIL";
+
+                let evidenceText = test.log || test.comment || (test.outputFromTest && test.outputFromTest.description) || "No evidence details provided.";
+                
+                evidenceText = String(evidenceText).replace(/[\r\n]+/g, " ").trim();
+
+                const maxChars = 140;
+                if (evidenceText.length > maxChars) {
+                    evidenceText = evidenceText.substring(0, maxChars) + "...";
+                }
+
+                const safeEvidence = evidenceText.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+                tr.innerHTML = `
+                    <td class="bold-id">
+                        <a href="${testTargetUrl}" target="_blank" class="test-id-link">${testIdClean}</a>
+                    </td>
+                    <td>${testName}</td>
+                    <td style="text-align: center;">
+                        <span class="${badgeClass} badge-tooltip" data-tooltip="${safeEvidence}">${badgeText}</span>
+                    </td>
+                `;
+
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('result-zone').classList.remove('hidden');
+        }
+
+        function downloadJsonReport() {
+            if (!currentAssessmentData) {
+                showError("No hay datos disponibles para descargar.");
+                return;
+            }
+            
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(currentAssessmentData, null, 2));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "rsfc_assessment_report.json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
+        function showError(message) {
+            const errorZone = document.getElementById('error-zone');
+            errorZone.textContent = "Error: " + message;
+            errorZone.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
